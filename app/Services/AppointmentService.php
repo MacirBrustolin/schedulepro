@@ -50,4 +50,9 @@ class AppointmentService
     {
         return $this->completeAction->execute($appointment);
     }
+
+    public function delete(Appointment $appointment): void
+    {
+        $appointment->delete();
+    }
 }

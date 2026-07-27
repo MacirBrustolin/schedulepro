@@ -3,23 +3,19 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Availability\AvailabilityRequest;
 use App\Models\Service;
 use App\Services\AvailabilityService;
 use Carbon\Carbon;
 use Illuminate\Http\JsonResponse;
-use Illuminate\Http\Request;
 
 class AvailabilityController extends Controller
 {
     public function __construct(private readonly AvailabilityService $availability) {}
 
-    public function index(Request $request): JsonResponse
+    public function index(AvailabilityRequest $request): JsonResponse
     {
-        $data = $request->validate([
-            'employee_id' => ['required', 'integer', 'exists:employees,id'],
-            'service_id' => ['required', 'integer', 'exists:services,id'],
-            'date' => ['required', 'date'],
-        ]);
+        $data = $request->validated();
 
         $service = Service::query()
             ->forCompany($request->user()->company_id)

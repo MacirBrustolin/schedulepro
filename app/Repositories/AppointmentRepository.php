@@ -40,6 +40,7 @@ class AppointmentRepository
         CarbonInterface $startsAt,
         CarbonInterface $endsAt,
         ?int $excludeId = null,
+        bool $lockForUpdate = false,
     ): Collection {
         return Appointment::query()
             ->where('employee_id', $employeeId)
@@ -47,6 +48,7 @@ class AppointmentRepository
             ->where('starts_at', '<', $endsAt)
             ->where('ends_at', '>', $startsAt)
             ->when($excludeId, fn ($q) => $q->where('id', '!=', $excludeId))
+            ->when($lockForUpdate, fn ($q) => $q->lockForUpdate())
             ->get();
     }
 

@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\Employee;
 
+use App\Rules\BelongsToCompany;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rules\Password;
 
@@ -25,7 +26,7 @@ class StoreEmployeeRequest extends FormRequest
             'color' => ['nullable', 'string', 'max:20'],
             'is_active' => ['sometimes', 'boolean'],
             'service_ids' => ['nullable', 'array'],
-            'service_ids.*' => ['integer', 'exists:services,id'],
+            'service_ids.*' => ['integer', new BelongsToCompany('services')],
         ];
     }
 }

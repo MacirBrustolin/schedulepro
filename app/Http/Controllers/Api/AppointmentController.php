@@ -73,7 +73,7 @@ class AppointmentController extends Controller
     public function destroy(Appointment $appointment): JsonResponse
     {
         $this->authorize('delete', $appointment);
-        $appointment->delete();
+        $this->appointments->delete($appointment);
 
         return response()->json(null, 204);
     }

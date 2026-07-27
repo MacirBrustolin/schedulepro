@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\Employee;
 
+use App\Rules\BelongsToCompany;
 use Illuminate\Foundation\Http\FormRequest;
 
 class UpdateEmployeeRequest extends FormRequest
@@ -23,7 +24,7 @@ class UpdateEmployeeRequest extends FormRequest
             'color' => ['nullable', 'string', 'max:20'],
             'is_active' => ['sometimes', 'boolean'],
             'service_ids' => ['nullable', 'array'],
-            'service_ids.*' => ['integer', 'exists:services,id'],
+            'service_ids.*' => ['integer', new BelongsToCompany('services')],
         ];
     }
 }

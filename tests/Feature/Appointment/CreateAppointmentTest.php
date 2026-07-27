@@ -1,46 +1,11 @@
 <?php
 
-use App\Enums\Role;
-use App\Models\Client;
 use App\Models\Company;
-use App\Models\Employee;
-use App\Models\Service;
-use App\Models\User;
-use App\Models\WorkingHour;
 use Laravel\Sanctum\Sanctum;
 
 it('creates an appointment for an available slot', function () {
     $company = Company::factory()->create();
-    $owner = User::factory()->create([
-        'role' => Role::Owner,
-        'company_id' => $company->id,
-    ]);
-    $employeeUser = User::factory()->create([
-        'role' => Role::Employee,
-        'company_id' => $company->id,
-    ]);
-    $employee = Employee::factory()->create([
-        'company_id' => $company->id,
-        'user_id' => $employeeUser->id,
-    ]);
-
-    $date = now()->next('Monday')->setTime(10, 0);
-    WorkingHour::query()->create([
-        'employee_id' => $employee->id,
-        'day_of_week' => (int) $date->dayOfWeek,
-        'start_time' => '09:00',
-        'end_time' => '18:00',
-        'is_active' => true,
-    ]);
-
-    $service = Service::factory()->create([
-        'company_id' => $company->id,
-        'duration_minutes' => 30,
-        'price' => 50,
-    ]);
-    $employee->services()->attach($service->id);
-
-    $client = Client::factory()->create(['company_id' => $company->id]);
+    ['owner' => $owner, 'employee' => $employee, 'service' => $service, 'client' => $client, 'date' => $date] = setupBookableSlot($company);
 
     Sanctum::actingAs($owner);
 

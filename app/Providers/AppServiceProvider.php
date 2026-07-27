@@ -3,9 +3,7 @@
 namespace App\Providers;
 
 use App\Events\AppointmentCancelled;
-use App\Events\AppointmentConfirmed;
 use App\Events\AppointmentCreated;
-use App\Listeners\LogAppointmentAudit;
 use App\Listeners\SendAppointmentCancellationEmail;
 use App\Listeners\SendAppointmentConfirmationEmail;
 use App\Models\Appointment;
@@ -28,10 +26,7 @@ class AppServiceProvider extends ServiceProvider
         Appointment::observe(AppointmentObserver::class);
 
         Event::listen(AppointmentCreated::class, SendAppointmentConfirmationEmail::class);
-        Event::listen(AppointmentCreated::class, LogAppointmentAudit::class);
         Event::listen(AppointmentCancelled::class, SendAppointmentCancellationEmail::class);
-        Event::listen(AppointmentCancelled::class, LogAppointmentAudit::class);
-        Event::listen(AppointmentConfirmed::class, LogAppointmentAudit::class);
 
         RateLimiter::for('api', function (Request $request) {
             return Limit::perMinute(60)->by($request->user()?->id ?: $request->ip());

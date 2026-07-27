@@ -4,6 +4,7 @@ namespace App\Traits;
 
 use App\Models\Company;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 trait BelongsToCompany
@@ -32,5 +33,16 @@ trait BelongsToCompany
     public function company(): BelongsTo
     {
         return $this->belongsTo(Company::class);
+    }
+
+    public function resolveRouteBinding($value, $field = null): Model
+    {
+        $query = static::query()->where($field ?? $this->getRouteKeyName(), $value);
+
+        if (auth()->check() && auth()->user()->company_id) {
+            $query->forCompany(auth()->user()->company_id);
+        }
+
+        return $query->firstOrFail();
     }
 }
